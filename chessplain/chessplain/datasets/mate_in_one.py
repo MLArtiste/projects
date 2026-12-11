@@ -1,4 +1,3 @@
-import json
 from pathlib import Path
 
 from mlalib.utils import download_from_url
@@ -11,48 +10,41 @@ class MateInOne(ChessDataset):
     The MateInOne dataset.
 
     Args:
-        month (int): The month to (down)load (1-12).
-        year (int): The year to (down)load (2013-2017).
+        id (int): The ID of the training file to (down)load.
         val (bool): Whether to (down)load the validation set. Defaults to False.
         root (str, Path or None): Optional directory to download the dataset to.
+        Defaults to the current working directory.
     """
-
-    COUNTS_URL = (
-        "https://huggingface.co/datasets/MLArtiste/mate_in_one/resolve/main/counts.json"
-    )
+    
+    BASE_URL = "https://huggingface.co/datasets/MLArtiste/mate-in-one/resolve/main"
 
     def __init__(
         self,
         *,
-        month: int | None = None,
-        year: int | None = None,
+        id: int | None = None,
         val: bool = False,
         root: str | Path | None = None,
     ):
         if val:
-            if month is not None or year is not None:
-                raise ValueError("cannot specify month or year if val is True")
+            if id is not None:
+                raise ValueError("cannot specify id if val is True")
 
             filename = "val_set"
+            count = 100_000
+
         else:
-            if month is None or year is None:
-                raise ValueError("must specify month and year if val is False")
+            if id is None:
+                raise ValueError("must specify id if val is False")
 
-            if not isinstance(month, int) or not isinstance(year, int):
-                raise ValueError("month and year must be integers")
+            if not isinstance(id, int):
+                raise ValueError("id must be an integer")
+            
+            elif not 0 <= id <= 315:
+                raise ValueError("id must be between 0 and 315")
 
-            if not 1 <= month <= 12:
-                raise ValueError("month must be between 1 and 12")
+            count = 521_296
 
-            if not 13 <= year <= 17:
-                raise ValueError("year must be between 13 and 17")
+        url = f"{self.BASE_URL}/{filename}.tfen.zstd"
+        self.path = download_from_url(url, root=root)
 
-            yr_suffix = year % 100
-            filename = f"{yr_suffix:02d}-{month:02d}"
-
-        url = f"https://huggingface.co/datasets/MLArtiste/mate-in-one/resolve/main/{filename}.tfen.zstd"
-        metadata = json.loads(download_from_url(self.COUNTS_URL, root=root).read_text())
-        count = 500_000 if val else metadata[filename]
-        path = download_from_url(url, root=root)
-
-        super().__init__(paths=path, counts=count)
+        super().__init__(paths=self.path, counts=count)
