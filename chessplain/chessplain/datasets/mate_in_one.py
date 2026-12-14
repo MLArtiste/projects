@@ -15,7 +15,7 @@ class MateInOne(ChessDataset):
         root (str, Path or None): Optional directory to download the dataset to.
         Defaults to the current working directory.
     """
-    
+
     BASE_URL = "https://huggingface.co/datasets/MLArtiste/mate-in-one/resolve/main"
 
     def __init__(
@@ -25,6 +25,7 @@ class MateInOne(ChessDataset):
         val: bool = False,
         root: str | Path | None = None,
     ):
+        root = Path(root) / "mate_in_one"
         if val:
             if id is not None:
                 raise ValueError("cannot specify id if val is True")
@@ -38,7 +39,7 @@ class MateInOne(ChessDataset):
 
             if not isinstance(id, int):
                 raise ValueError("id must be an integer")
-            
+
             elif not 0 <= id <= 315:
                 raise ValueError("id must be between 0 and 315")
 
