@@ -26,6 +26,7 @@ class Chesset(ChessDataset):
         val: bool = False,
         root: str | Path | None = None,
     ):
+        root = Path(root) / "chesset"
         if val:
             if id is not None:
                 raise ValueError("cannot specify id if val is True")
