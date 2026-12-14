@@ -42,6 +42,7 @@ class MateInOne(ChessDataset):
             elif not 0 <= id <= 315:
                 raise ValueError("id must be between 0 and 315")
 
+            filename = f"{id:03d}"
             count = 521_296
 
         url = f"{self.BASE_URL}/{filename}.tfen.zstd"
