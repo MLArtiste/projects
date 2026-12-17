@@ -44,9 +44,9 @@ class ChessNet(nn.Module):
 
     def __init__(
         self,
-        num_emb: int,
         emb_dim: int,
         num_blocks: int,
+        num_emb: int = 29,
         num_cycles: int = 1,
         out_dim: int = 1968,
     ):
@@ -105,7 +105,7 @@ class ChessNet32_9_3(ChessNet):
 
     def __init__(self, weights: str | None = None, root: str | Path | None = None):
         super().__init__(
-            num_emb=1856, emb_dim=32, num_blocks=9, num_cycles=3, out_dim=1968
+            emb_dim=32, num_blocks=9, num_emb=29, num_cycles=3, out_dim=1968
         )
         if weights is not None:
             if weights not in self.WEIGHTS:
